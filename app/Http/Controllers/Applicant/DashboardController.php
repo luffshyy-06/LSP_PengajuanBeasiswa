@@ -36,11 +36,7 @@ class DashboardController extends Controller
             }
         )->count();
 
-        $availableScholarships = Scholarship::where(
-            'opens_at', '<=', now()
-        )->where(
-            'closes_at', '>=', now()
-        )->count();
+        $availableScholarships = Scholarship::open()->count();
 
         return view('applicant.dashboard', compact(
             'totalApplications',

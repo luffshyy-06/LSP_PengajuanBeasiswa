@@ -33,11 +33,12 @@ class ProfileController extends Controller
             'nik_nisn' => [
                 'required',
                 'string',
+                'max:255',
                 Rule::unique('applicants', 'nik_nisn')
                     ->ignore($applicant->id),
             ],
             'phone' => 'required|string|max:20',
-            'address' => 'required|string',
+            'address' => 'required|string|max:16000',
         ]);
 
         $applicant->update($validated);

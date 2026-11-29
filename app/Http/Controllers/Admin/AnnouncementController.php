@@ -22,7 +22,7 @@ class AnnouncementController extends Controller
 
     public function create()
     {
-        $scholarships = Scholarship::all();
+        $scholarships = Scholarship::orderBy('name')->get();
 
         return view('admin.announcements.create', compact('scholarships'));
     }
@@ -32,7 +32,7 @@ class AnnouncementController extends Controller
         $validated = $request->validate([
             'scholarship_id' => 'nullable|exists:scholarships,id',
             'title' => 'required|string|max:255',
-            'body' => 'required|string',
+            'body' => 'required|string|max:16000',
         ]);
 
         $validated['created_by'] = Auth::id();
@@ -44,10 +44,17 @@ class AnnouncementController extends Controller
             ->with('success', 'Pengumuman berhasil ditambahkan.');
     }
 
+    public function show($id)
+    {
+        $announcement = Announcement::with('scholarship', 'creator')->findOrFail($id);
+
+        return view('admin.announcements.show', compact('announcement'));
+    }
+
     public function edit($id)
     {
         $announcement = Announcement::findOrFail($id);
-        $scholarships = Scholarship::all();
+        $scholarships = Scholarship::orderBy('name')->get();
 
         return view('admin.announcements.edit', compact(
             'announcement',
@@ -62,7 +69,7 @@ class AnnouncementController extends Controller
         $validated = $request->validate([
             'scholarship_id' => 'nullable|exists:scholarships,id',
             'title' => 'required|string|max:255',
-            'body' => 'required|string',
+            'body' => 'required|string|max:16000',
         ]);
 
         $announcement->update($validated);

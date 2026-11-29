@@ -39,18 +39,20 @@ class ScholarshipApplicationController extends Controller
 
         $application = ScholarshipApplication::findOrFail($id);
 
-        if ($application->status !== 'pending') {
+        $updated = ScholarshipApplication::whereKey($application->id)
+            ->where('status', 'pending')
+            ->update([
+                'status' => $request->status,
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+            ]);
+
+        if (!$updated) {
             return back()->with(
                 'error',
                 'Pengajuan ini sudah pernah diverifikasi.'
             );
         }
-
-        $application->update([
-            'status' => $request->status,
-            'reviewed_by' => Auth::id(),
-            'reviewed_at' => now(),
-        ]);
 
         return back()->with(
             'success',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class ScholarshipController extends Controller
 {
@@ -28,10 +29,10 @@ class ScholarshipController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'periode' => 'required|string|max:50',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:16000',
             'opens_at' => 'required|date',
             'closes_at' => 'required|date|after:opens_at',
-            'fee_amount' => 'required|numeric|min:0',
+            'fee_amount' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99',
         ]);
 
         $validated['created_by'] = Auth::id();
@@ -45,7 +46,7 @@ class ScholarshipController extends Controller
 
     public function show($id)
     {
-        $scholarship = Scholarship::with('creator', 'applications')
+        $scholarship = Scholarship::with('creator')->withCount('applications')
             ->findOrFail($id);
 
         return view('admin.scholarships.show', compact('scholarship'));
@@ -65,10 +66,10 @@ class ScholarshipController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'periode' => 'required|string|max:50',
-            'description' => 'nullable|string',
+            'description' => 'nullable|string|max:16000',
             'opens_at' => 'required|date',
             'closes_at' => 'required|date|after:opens_at',
-            'fee_amount' => 'required|numeric|min:0',
+            'fee_amount' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99',
         ]);
 
         $scholarship->update($validated);
@@ -80,12 +81,21 @@ class ScholarshipController extends Controller
 
     public function destroy($id)
     {
-        $scholarship = Scholarship::findOrFail($id);
+        $deleted = DB::transaction(function () use ($id) {
+            $scholarship = Scholarship::lockForUpdate()->findOrFail($id);
 
-        $scholarship->delete();
+            if ($scholarship->applications()->exists()) {
+                return false;
+            }
 
-        return redirect()
-            ->route('admin.scholarships.index')
+            return $scholarship->delete();
+        });
+
+        if (!$deleted) {
+            return back()->with('error', 'Beasiswa dengan pengajuan terdaftar tidak dapat dihapus.');
+        }
+
+        return redirect()->route('admin.scholarships.index')
             ->with('success', 'Beasiswa berhasil dihapus.');
     }
 }

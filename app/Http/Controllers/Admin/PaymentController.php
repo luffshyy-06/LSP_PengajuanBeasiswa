@@ -49,18 +49,20 @@ class PaymentController extends Controller
             );
         }
 
-        if ($payment->status !== 'pending') {
+        $updated = Payment::whereKey($payment->id)
+            ->where('status', 'pending')
+            ->update([
+                'status' => $request->status,
+                'reviewed_by' => Auth::id(),
+                'reviewed_at' => now(),
+            ]);
+
+        if (!$updated) {
             return back()->with(
                 'error',
                 'Pembayaran ini sudah pernah diverifikasi.'
             );
         }
-
-        $payment->update([
-            'status' => $request->status,
-            'reviewed_by' => Auth::id(),
-            'reviewed_at' => now(),
-        ]);
 
         return back()->with(
             'success',

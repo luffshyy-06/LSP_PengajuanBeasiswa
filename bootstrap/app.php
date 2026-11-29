@@ -14,9 +14,13 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-        'role' => RoleMiddleware::class,
-        'applicant.approved' => ApplicantApproved::class,
-    ]);
+            'role' => RoleMiddleware::class,
+            'applicant.approved' => ApplicantApproved::class,
+        ]);
+
+        $middleware->redirectUsersTo(fn (\Illuminate\Http\Request $request) => route(
+            $request->user()->role === 'admin' ? 'admin.dashboard' : 'applicant.dashboard'
+        ));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
