@@ -8,11 +8,22 @@ use Illuminate\Http\Request;
 
 class ScholarshipController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $scholarships = Scholarship::forCatalogue()->paginate(10);
+        $applicantId = $request->user()->applicant->id;
+        $showClosed = $request->query('status') === 'closed';
+        $catalogue = $showClosed
+            ? Scholarship::closed()->latest('closes_at')->orderByDesc('id')
+            : Scholarship::forCatalogue();
 
-        return view('applicant.scholarships.index', compact('scholarships'));
+        $scholarships = $catalogue
+            ->with(['applications' => fn ($query) => $query
+                ->select('id', 'scholarship_id')
+                ->where('applicant_id', $applicantId)])
+            ->paginate(10)
+            ->appends($showClosed ? ['status' => 'closed'] : []);
+
+        return view('applicant.scholarships.index', compact('scholarships', 'showClosed'));
     }
 
     public function show(Request $request, Scholarship $scholarship)

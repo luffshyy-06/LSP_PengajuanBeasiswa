@@ -85,6 +85,81 @@ class PublicPortalTest extends TestCase
         $this->get(route('applicant.applications.create', $upcoming))->assertOk();
     }
 
+    public function test_applicants_can_browse_closed_scholarships_and_read_previous_requirements(): void
+    {
+        $this->freezeSecond();
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $applicant = $this->applicant('approved', 'arsip@example.test');
+        $attributes = $this->program() + ['created_by' => $admin->id];
+        $open = Scholarship::create(['closes_at' => now()] + $attributes);
+        $upcoming = Scholarship::create([
+            'name' => 'Beasiswa Periode Berikutnya',
+            'opens_at' => now()->addDays(2),
+            'closes_at' => now()->addDays(3),
+        ] + $attributes);
+
+        $closedAttributes = ['opens_at' => now()->subMonth()] + $attributes;
+        $requirements = 'Siapkan rapor dan surat rekomendasi.';
+        $latestClosed = Scholarship::create([
+            'name' => 'Beasiswa Arsip Terbaru',
+            'description' => $requirements,
+            'closes_at' => now()->subDay(),
+        ] + $closedAttributes);
+        foreach (range(2, 10) as $daysAgo) {
+            Scholarship::create([
+                'name' => 'Beasiswa Arsip '.$daysAgo,
+                'closes_at' => now()->subDays($daysAgo),
+            ] + $closedAttributes);
+        }
+        $oldestClosed = Scholarship::create([
+            'name' => 'Beasiswa Arsip Terlama',
+            'closes_at' => now()->subDays(11),
+        ] + $closedAttributes);
+
+        $application = $applicant->applicant->applications()->create([
+            'scholarship_id' => $latestClosed->id,
+            'motivation' => 'Saya ingin melanjutkan pendidikan.',
+            'document_path' => 'applications/pengajuan.pdf',
+            'status' => 'approved',
+        ]);
+
+        $catalogueUrl = route('applicant.scholarships.index');
+        $archiveUrl = route('applicant.scholarships.index', ['status' => 'closed']);
+        $nextArchivePage = route('applicant.scholarships.index', ['status' => 'closed', 'page' => 2]);
+        $detailUrl = route('applicant.scholarships.show', $latestClosed);
+        $applicationUrl = route('applicant.applications.show', $application);
+
+        $this->actingAs($applicant)->get($catalogueUrl)->assertOk()
+            ->assertSee('href="'.$archiveUrl.'"', false)
+            ->assertSee($open->name)
+            ->assertSee($upcoming->name)
+            ->assertDontSee($latestClosed->name);
+        $this->get($archiveUrl)->assertOk()
+            ->assertSeeInOrder([$latestClosed->name, 'Beasiswa Arsip 2'])
+            ->assertSee('Lihat detail')
+            ->assertSee('href="'.$detailUrl.'"', false)
+            ->assertSee('href="'.$applicationUrl.'"', false)
+            ->assertSee($nextArchivePage)
+            ->assertDontSee($open->name)
+            ->assertDontSee($upcoming->name)
+            ->assertDontSee($oldestClosed->name);
+        $this->get($nextArchivePage)->assertOk()
+            ->assertSee($oldestClosed->name)
+            ->assertDontSee($latestClosed->name)
+            ->assertDontSee($open->name);
+
+        $this->get($detailUrl)->assertOk()
+            ->assertSee($requirements)
+            ->assertSee('href="'.$archiveUrl.'"', false)
+            ->assertSee('Lihat pengajuan saya')
+            ->assertDontSee('Ajukan beasiswa');
+        $this->get(route('applicant.scholarships.show', $oldestClosed))->assertOk()
+            ->assertSee('Pendaftaran sudah ditutup.')
+            ->assertDontSee('Ajukan beasiswa');
+        $this->get(route('applicant.applications.create', $oldestClosed))->assertForbidden();
+    }
+
     public function test_admin_can_upload_replace_and_remove_scholarship_and_announcement_covers(): void
     {
         $disk = Storage::fake('local');

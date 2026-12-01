@@ -4,7 +4,11 @@
 @section('page-heading', 'Detail Beasiswa')
 
 @section('content')
-    <a class="btn btn-outline-secondary mb-3" href="{{ route('applicant.scholarships.index') }}">Kembali ke daftar beasiswa</a>
+    @php($isClosed = $scholarship->isClosed())
+    <a class="btn btn-outline-secondary mb-3"
+       href="{{ route('applicant.scholarships.index', $isClosed ? ['status' => 'closed'] : []) }}">
+        {{ $isClosed ? 'Kembali ke beasiswa ditutup' : 'Kembali ke daftar beasiswa' }}
+    </a>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body p-4">

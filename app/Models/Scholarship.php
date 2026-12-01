@@ -41,6 +41,11 @@ class Scholarship extends Model
         return $query->where('opens_at', '<=', $now)->where('closes_at', '>=', $now);
     }
 
+    public function scopeClosed(Builder $query): Builder
+    {
+        return $query->where('closes_at', '<', now());
+    }
+
     public function scopeForCatalogue(Builder $query): Builder
     {
         $now = now();
@@ -59,6 +64,11 @@ class Scholarship extends Model
     public function isOpen(): bool
     {
         return now()->between($this->opens_at, $this->closes_at);
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closes_at->isPast();
     }
 
     public function coverUrl(): string

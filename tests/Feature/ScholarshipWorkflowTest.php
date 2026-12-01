@@ -84,6 +84,10 @@ class ScholarshipWorkflowTest extends TestCase
         $user = $this->approvedApplicant('0000000001');
         $otherUser = $this->approvedApplicant('0000000002');
         $scholarship = Scholarship::create($this->scholarshipData() + ['created_by' => $admin->id]);
+        $otherScholarship = Scholarship::create([
+            'name' => 'Beasiswa Cadangan',
+            'created_by' => $admin->id,
+        ] + $this->scholarshipData());
 
         $bank = BankAccount::create([
             'bank_name' => 'Bank Uji',
@@ -98,7 +102,9 @@ class ScholarshipWorkflowTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->actingAs($user)->get(route('applicant.scholarships.index'))->assertOk()->assertSee($scholarship->name);
+        $catalogue = route('applicant.scholarships.index');
+        $scholarshipLink = 'href="'.route('applicant.scholarships.show', $scholarship).'"';
+        $this->actingAs($user)->get($catalogue)->assertOk()->assertSee($scholarshipLink, false);
         $this->get(route('applicant.scholarships.show', $scholarship))->assertOk()->assertSee('Ajukan beasiswa');
         $this->get(route('applicant.applications.create', $scholarship))->assertOk()
             ->assertSee(route('applicant.applications.store', $scholarship));
@@ -114,20 +120,34 @@ class ScholarshipWorkflowTest extends TestCase
         Storage::disk('local')->assertExists($application->document_path);
         Storage::disk('public')->assertMissing($application->document_path);
 
+        $applicationUrl = route('applicant.applications.show', $application);
+        $this->get($catalogue)->assertOk()
+            ->assertSee($scholarship->name)
+            ->assertSee('Sudah diajukan')
+            ->assertSee('href="'.$applicationUrl.'"', false)
+            ->assertDontSee($scholarshipLink, false)
+            ->assertSee('href="'.route('applicant.scholarships.show', $otherScholarship).'"', false);
+
         $this->post(route('applicant.applications.store', $scholarship), $submittedApplication)
             ->assertRedirectToRoute('applicant.applications.show', $application)->assertSessionHas('error');
         $this->assertDatabaseCount('scholarship_applications', 1);
 
         $this->get(route('applicant.applications.index'))->assertOk()->assertSee($scholarship->name);
-        $this->get(route('applicant.applications.show', $application))->assertOk()->assertSee('Menunggu verifikasi');
+        $this->get($applicationUrl)->assertOk()
+            ->assertSee($submittedApplication['motivation'])
+            ->assertSee('Menunggu verifikasi');
         $this->get(route('applicant.applications.document', $application))->assertDownload();
         $paymentsPage = route('applicant.payments.index');
         $this->get($paymentsPage)->assertOk()->assertDontSee('Perlu konfirmasi pembayaran');
         $this->get(route('applicant.payments.create', $application))->assertForbidden();
         $this->post(route('applicant.payments.store', $application))->assertForbidden();
 
-        $this->actingAs($otherUser)->get(route('applicant.applications.document', $application))->assertNotFound();
-        $this->get(route('applicant.applications.show', $application))->assertNotFound();
+        $this->actingAs($otherUser)->get($catalogue)->assertOk()
+            ->assertSee($scholarshipLink, false)
+            ->assertDontSee($applicationUrl)
+            ->assertDontSee('Sudah diajukan');
+        $this->get(route('applicant.applications.document', $application))->assertNotFound();
+        $this->get($applicationUrl)->assertNotFound();
         $this->post(route('applicant.payments.store', $application))->assertNotFound();
 
         $adminApplication = route('admin.applications.show', $application);
@@ -369,7 +389,7 @@ class ScholarshipWorkflowTest extends TestCase
 
         $openScholarship = Scholarship::create($this->scholarshipData() + ['created_by' => $admin->id]);
         $closedScholarship = Scholarship::create(array_replace($this->scholarshipData(), [
-            'name' => 'Beasiswa Ditutup',
+            'name' => 'Beasiswa Periode Lama',
             'opens_at' => now()->subWeek(),
             'closes_at' => now()->subDay(),
             'created_by' => $admin->id,
@@ -393,7 +413,10 @@ class ScholarshipWorkflowTest extends TestCase
             'status' => 'rejected',
         ])->assertRedirect($adminPage)->assertSessionHas('success');
 
-        $this->actingAs($user)->get(route('applicant.applications.show', $application))->assertOk()
+        $this->actingAs($user)->get(route('applicant.scholarships.index'))->assertOk()
+            ->assertSee('Sudah diajukan')
+            ->assertDontSee('href="'.route('applicant.scholarships.show', $openScholarship).'"', false);
+        $this->get(route('applicant.applications.show', $application))->assertOk()
             ->assertSee('Ditolak')->assertDontSee('Konfirmasi pembayaran');
         $this->get(route('applicant.payments.index'))->assertOk()->assertDontSee('Perlu konfirmasi pembayaran');
         $this->get(route('applicant.payments.create', $application))->assertForbidden();
