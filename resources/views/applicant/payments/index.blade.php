@@ -4,10 +4,39 @@
 @section('page-heading', 'Pembayaran')
 
 @section('content')
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <a class="btn btn-primary" href="{{ route('applicant.applications.index') }}">Lihat pengajuan saya</a>
-        <span class="text-muted">Mulai konfirmasi pembayaran dari detail pengajuan yang disetujui.</span>
-    </div>
+    @if ($paymentReminders->isNotEmpty())
+        <section class="alert alert-warning mb-4" aria-labelledby="payment-reminders-heading">
+            <h2 class="h5 mb-3" id="payment-reminders-heading">
+                <i class="bi bi-exclamation-circle me-1" aria-hidden="true"></i>
+                Perlu konfirmasi pembayaran
+            </h2>
+            <ul class="list-unstyled d-grid gap-3 mb-0">
+                @foreach ($paymentReminders as $application)
+                    @php
+                        $isResubmission = $application->payment?->status === 'rejected';
+                        $actionLabel = $isResubmission ? 'Kirim ulang bukti' : 'Konfirmasi pembayaran';
+                    @endphp
+                    <li class="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-2">
+                        <div>
+                            <p class="fw-semibold text-break mb-0">{{ $application->scholarship->name }}</p>
+                            <p class="small mb-0">
+                                @if ($isResubmission)
+                                    Bukti pembayaran ditolak.
+                                @else
+                                    Biaya pendaftaran Rp {{ number_format($application->scholarship->fee_amount, 2, ',', '.') }}
+                                @endif
+                            </p>
+                        </div>
+                        <a class="btn btn-sm btn-primary flex-shrink-0"
+                           href="{{ route('applicant.payments.create', $application) }}"
+                           aria-label="{{ $actionLabel }} untuk {{ $application->scholarship->name }}">{{ $actionLabel }}</a>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    <a class="btn btn-outline-secondary mb-3" href="{{ route('applicant.applications.index') }}">Lihat pengajuan saya</a>
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">

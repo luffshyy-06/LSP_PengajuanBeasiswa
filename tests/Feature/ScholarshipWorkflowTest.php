@@ -121,6 +121,8 @@ class ScholarshipWorkflowTest extends TestCase
         $this->get(route('applicant.applications.index'))->assertOk()->assertSee($scholarship->name);
         $this->get(route('applicant.applications.show', $application))->assertOk()->assertSee('Menunggu verifikasi');
         $this->get(route('applicant.applications.document', $application))->assertDownload();
+        $paymentsPage = route('applicant.payments.index');
+        $this->get($paymentsPage)->assertOk()->assertDontSee('Perlu konfirmasi pembayaran');
         $this->get(route('applicant.payments.create', $application))->assertForbidden();
         $this->post(route('applicant.payments.store', $application))->assertForbidden();
 
@@ -138,9 +140,18 @@ class ScholarshipWorkflowTest extends TestCase
             ->assertRedirect($adminApplication)->assertSessionHas('error');
         $this->assertSame('approved', $application->refresh()->status);
 
-        $this->actingAs($user)->get(route('applicant.applications.show', $application))->assertOk()
-            ->assertSee(route('applicant.payments.create', $application));
         $paymentForm = route('applicant.payments.create', $application);
+        $this->actingAs($otherUser)->get($paymentsPage)->assertOk()
+            ->assertDontSee($scholarship->name)
+            ->assertDontSee($paymentForm);
+
+        $this->actingAs($user)->get($paymentsPage)->assertOk()
+            ->assertSee('Perlu konfirmasi pembayaran')
+            ->assertSee($scholarship->name)
+            ->assertSee('Rp 50.000,00')
+            ->assertSee($paymentForm);
+        $this->get(route('applicant.applications.show', $application))->assertOk()->assertSee($paymentForm);
+
         $paymentStore = route('applicant.payments.store', $application);
         $this->get($paymentForm)->assertOk()->assertSee($paymentStore)->assertSee($bank->account_number)
             ->assertDontSee($inactive->bank_name);
@@ -162,7 +173,9 @@ class ScholarshipWorkflowTest extends TestCase
         Storage::disk('local')->assertExists($oldProof);
         Storage::disk('public')->assertMissing($oldProof);
 
-        $this->get(route('applicant.payments.index'))->assertOk()->assertSee($scholarship->name);
+        $this->get($paymentsPage)->assertOk()
+            ->assertSee($scholarship->name)
+            ->assertDontSee('Perlu konfirmasi pembayaran');
         $this->get(route('applicant.payments.show', $payment))->assertOk()->assertSee('Menunggu verifikasi');
         $this->get(route('applicant.payments.proof', $payment))->assertDownload();
 
@@ -177,7 +190,12 @@ class ScholarshipWorkflowTest extends TestCase
         $this->from($adminPayment)->patch($paymentVerify, ['status' => 'rejected'])
             ->assertRedirect($adminPayment)->assertSessionHas('success');
 
-        $this->actingAs($user)->get(route('applicant.payments.show', $payment))->assertOk()->assertSee('Kirim ulang bukti');
+        $this->actingAs($user)->get($paymentsPage)->assertOk()
+            ->assertSee('Perlu konfirmasi pembayaran')
+            ->assertSee('Bukti pembayaran ditolak.')
+            ->assertSee('Kirim ulang bukti')
+            ->assertSee($paymentForm);
+        $this->get(route('applicant.payments.show', $payment))->assertOk()->assertSee('Kirim ulang bukti');
         $this->get($paymentForm)->assertOk()->assertSee($submittedPayment['sender_name']);
         $this->post($paymentStore, $submittedPayment + ['proof_image' => $this->proof()])
             ->assertRedirectToRoute('applicant.payments.index');
@@ -191,7 +209,8 @@ class ScholarshipWorkflowTest extends TestCase
 
         $this->actingAs($admin)->from($adminPayment)->patch($paymentVerify, ['status' => 'approved'])
             ->assertRedirect($adminPayment)->assertSessionHas('success');
-        $this->actingAs($user)->get(route('applicant.payments.show', $payment))->assertOk()->assertSee('Disetujui');
+        $this->actingAs($user)->get($paymentsPage)->assertOk()->assertDontSee('Perlu konfirmasi pembayaran');
+        $this->get(route('applicant.payments.show', $payment))->assertOk()->assertSee('Disetujui');
         $this->get($paymentForm)->assertRedirectToRoute('applicant.payments.show', $payment);
 
         $this->actingAs($admin)->from($adminApplication)->delete(route('admin.scholarships.destroy', $scholarship))
@@ -376,6 +395,7 @@ class ScholarshipWorkflowTest extends TestCase
 
         $this->actingAs($user)->get(route('applicant.applications.show', $application))->assertOk()
             ->assertSee('Ditolak')->assertDontSee('Konfirmasi pembayaran');
+        $this->get(route('applicant.payments.index'))->assertOk()->assertDontSee('Perlu konfirmasi pembayaran');
         $this->get(route('applicant.payments.create', $application))->assertForbidden();
         $this->post(route('applicant.payments.store', $application))->assertForbidden();
     }

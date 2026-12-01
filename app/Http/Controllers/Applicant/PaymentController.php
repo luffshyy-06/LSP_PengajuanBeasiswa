@@ -17,13 +17,24 @@ class PaymentController extends Controller
 {
     public function index(Request $request)
     {
-        $applicantId = $request->user()->applicant->id;
+        $applicant = $request->user()->applicant;
+        $paymentReminders = $applicant->applications()
+            ->with('scholarship:id,name,fee_amount', 'payment:id,application_id,status')
+            ->where('status', 'approved')
+            ->where(function ($query) {
+                $query->doesntHave('payment')
+                    ->orWhereHas('payment', fn ($paymentQuery) => $paymentQuery->where('status', 'rejected'));
+            })
+            ->latest('reviewed_at')
+            ->orderByDesc('id')
+            ->get();
+
         $payments = Payment::with('application.scholarship', 'bankAccount')
-            ->whereHas('application', fn ($query) => $query->where('applicant_id', $applicantId))
+            ->whereHas('application', fn ($query) => $query->where('applicant_id', $applicant->id))
             ->latest()
             ->paginate(10);
 
-        return view('applicant.payments.index', compact('payments'));
+        return view('applicant.payments.index', compact('paymentReminders', 'payments'));
     }
 
     public function create(Request $request, $applicationId)
