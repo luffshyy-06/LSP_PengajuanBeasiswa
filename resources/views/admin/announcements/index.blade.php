@@ -14,7 +14,12 @@
                 <tbody>
                     @forelse ($announcements as $announcement)
                         <tr>
-                            <td class="fw-semibold text-break">{{ $announcement->title }}</td>
+                            <td>
+                                <div class="admin-cover-cell">
+                                    <x-cover-image :source="$announcement->coverUrl()" :fallback="asset('images/cover-pengumuman.jpg')" class="admin-cover-thumb" />
+                                    <span class="fw-semibold text-break">{{ $announcement->title }}</span>
+                                </div>
+                            </td>
                             <td>{{ $announcement->scholarship?->name ?? 'Umum' }}</td>
                             <td>{{ $announcement->created_at->format('d/m/Y') }}</td>
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.announcements.show', $announcement) }}">Detail</a></td>

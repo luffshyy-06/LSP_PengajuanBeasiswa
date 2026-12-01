@@ -16,7 +16,7 @@
                 @elseif ($scholarship->isOpen())
                     <a class="btn btn-primary" href="{{ route('applicant.applications.create', $scholarship) }}">Ajukan beasiswa</a>
                 @else
-                    <p class="alert alert-secondary mb-0">Pendaftaran sedang di luar jadwal.</p>
+                    @include('partials.scholarship-registration-notice')
                 @endif
             </div>
         </div>

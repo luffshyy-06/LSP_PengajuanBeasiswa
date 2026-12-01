@@ -10,7 +10,7 @@ class ScholarshipController extends Controller
 {
     public function index()
     {
-        $scholarships = Scholarship::open()->orderBy('closes_at')->paginate(10);
+        $scholarships = Scholarship::forCatalogue()->paginate(10);
 
         return view('applicant.scholarships.index', compact('scholarships'));
     }

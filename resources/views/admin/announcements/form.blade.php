@@ -17,3 +17,4 @@
     <label class="form-label" for="body">Isi pengumuman</label>
     <textarea class="form-control" id="body" name="body" rows="7" maxlength="16000" required>{{ old('body', $announcement->body ?? '') }}</textarea>
 </div>
+<x-cover-field :record="$announcement ?? null" />

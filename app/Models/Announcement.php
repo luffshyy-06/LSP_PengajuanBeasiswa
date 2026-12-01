@@ -10,12 +10,22 @@ class Announcement extends Model
 {
     use HasFactory;
 
+    public const COVER_DIRECTORY = 'announcement-covers';
+
     protected $fillable = [
         'scholarship_id',
         'created_by',
+        'image_path',
         'title',
         'body',
     ];
+
+    public function coverUrl(): string
+    {
+        return $this->image_path
+            ? route('media.announcements', [$this, basename($this->image_path)])
+            : asset('images/cover-pengumuman.jpg');
+    }
 
     public function scholarship(): BelongsTo
     {

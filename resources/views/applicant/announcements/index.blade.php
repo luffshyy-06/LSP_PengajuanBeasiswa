@@ -4,24 +4,16 @@
 @section('page-heading', 'Pengumuman')
 
 @section('content')
-    <div class="row g-3">
+    <div class="catalog-heading workspace-catalog-heading">
+        <h1>Pengumuman</h1>
+        <p>Lihat informasi pendaftaran, jadwal, dan pembaruan program beasiswa.</p>
+    </div>
+    <div class="cover-grid">
         @forelse ($announcements as $announcement)
-            <div class="col-lg-6">
-                <article class="card h-100 border-0 shadow-sm">
-                    <div class="card-body p-4">
-                        <p class="text-muted small mb-2">
-                            {{ $announcement->scholarship?->name ?? 'Umum' }} · {{ $announcement->created_at->format('d/m/Y') }}
-                        </p>
-                        <h2 class="h5 text-break">
-                            <a class="stretched-link text-decoration-none" href="{{ route('applicant.announcements.show', $announcement) }}">{{ $announcement->title }}</a>
-                        </h2>
-                        <p class="text-break mb-0">{{ \Illuminate\Support\Str::limit($announcement->body, 160) }}</p>
-                    </div>
-                </article>
-            </div>
+            <x-announcement-card :announcement="$announcement" detail-route="applicant.announcements.show" />
         @empty
-            <div class="col-12"><p class="card card-body border-0 shadow-sm text-muted">Belum ada pengumuman.</p></div>
+            <p class="catalog-empty">Belum ada pengumuman.</p>
         @endforelse
     </div>
-    <div class="mt-3">{{ $announcements->links() }}</div>
+    <div class="catalog-pagination">{{ $announcements->links() }}</div>
 @endsection

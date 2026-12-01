@@ -74,6 +74,8 @@ class AuthController extends Controller
         $user = $request->user();
 
         if ($user->role === 'admin') {
+            $request->session()->forget('url.intended');
+
             return redirect()->route('admin.dashboard');
         }
 
@@ -86,11 +88,18 @@ class AuthController extends Controller
                 ->with('error', 'Profil pendaftar tidak ditemukan.');
         }
 
-        return redirect()->route(
-            $user->applicant->account_status === 'approved'
-                ? 'applicant.dashboard'
-                : 'applicant.account-status'
-        );
+        if ($user->applicant->account_status !== 'approved') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('applicant.account-status');
+        }
+
+        $intended = $request->session()->pull('url.intended');
+        if (is_string($intended) && str_starts_with($intended, url('/applicant').'/')) {
+            return redirect()->to($intended);
+        }
+
+        return redirect()->route('applicant.dashboard');
     }
 
     public function logout(Request $request)

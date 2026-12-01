@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PublicPortalController;
 use App\Http\Controllers\SubmissionFileController;
 
 // Admin Controllers
@@ -30,9 +31,18 @@ use App\Http\Controllers\Applicant\ProfileController;
 |--------------------------------------------------------------------------
 */
 
-Route::get('/', function () {
-    return redirect()->route('login');
-})->name('home');
+Route::get('/', [PublicPortalController::class, 'home'])->name('home');
+Route::get('/beasiswa', [PublicPortalController::class, 'scholarships'])->name('scholarships.index');
+Route::get('/beasiswa/{scholarship}', [PublicPortalController::class, 'scholarship'])->name('scholarships.show');
+Route::get('/pengumuman', [PublicPortalController::class, 'announcements'])->name('announcements.index');
+Route::get('/pengumuman/{announcement}', [PublicPortalController::class, 'announcement'])->name('announcements.show');
+
+Route::get('/media/beasiswa/{scholarship}/{filename}', [PublicPortalController::class, 'scholarshipImage'])
+    ->where('filename', '[a-zA-Z0-9]+\.(?:jpe?g|png|webp)')
+    ->name('media.scholarships');
+Route::get('/media/pengumuman/{announcement}/{filename}', [PublicPortalController::class, 'announcementImage'])
+    ->where('filename', '[a-zA-Z0-9]+\.(?:jpe?g|png|webp)')
+    ->name('media.announcements');
 
 
 /*

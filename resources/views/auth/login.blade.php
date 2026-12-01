@@ -5,10 +5,8 @@
 
 @section('content')
 
-    <h4 class="fw-bold text-center mb-1">Selamat Datang</h4>
-    <p class="text-muted text-center mb-4">
-        Silakan login untuk melanjutkan
-    </p>
+    <h1 class="auth-title">Selamat datang</h1>
+    <p class="text-muted text-center mb-4">Masuk untuk melanjutkan ke pengajuan Anda.</p>
 
     <form action="{{ route('login.store') }}" method="POST">
         @csrf
@@ -19,6 +17,7 @@
                 type="email"
                 name="email"
                 id="email"
+                autocomplete="email"
                 class="form-control @error('email') is-invalid @enderror"
                 value="{{ old('email') }}"
                 placeholder="Masukkan email"
@@ -36,6 +35,7 @@
                 type="password"
                 name="password"
                 id="password"
+                autocomplete="current-password"
                 class="form-control @error('password') is-invalid @enderror"
                 placeholder="Masukkan password"
                 required
@@ -47,8 +47,8 @@
 
         <div class="d-grid mt-4">
             <button type="submit" class="btn btn-primary">
-                <i class="bi bi-box-arrow-in-right me-1"></i>
-                Login
+                Masuk
+                <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             </button>
         </div>
     </form>

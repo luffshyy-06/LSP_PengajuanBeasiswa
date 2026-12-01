@@ -27,3 +27,4 @@
         <textarea class="form-control" id="description" name="description" rows="5" maxlength="16000">{{ old('description', $scholarship->description ?? '') }}</textarea>
     </div>
 </div>
+<x-cover-field :record="$scholarship ?? null" />

@@ -5,17 +5,17 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Scholarship;
+use App\Services\CoverImages;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class AnnouncementController extends Controller
 {
+    public function __construct(private readonly CoverImages $covers) {}
+
     public function index()
     {
-        $announcements = Announcement::with([
-            'creator',
-            'scholarship'
-        ])->latest()->paginate(10);
+        $announcements = Announcement::with('creator', 'scholarship')->latest()->paginate(10);
 
         return view('admin.announcements.index', compact('announcements'));
     }
@@ -29,64 +29,56 @@ class AnnouncementController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'scholarship_id' => 'nullable|exists:scholarships,id',
-            'title' => 'required|string|max:255',
-            'body' => 'required|string|max:16000',
-        ]);
+        $validated = $this->validateAnnouncement($request);
+        $validated['created_by'] = $request->user()->id;
+        $this->covers->save(new Announcement, $validated, Announcement::COVER_DIRECTORY);
 
-        $validated['created_by'] = Auth::id();
-
-        Announcement::create($validated);
-
-        return redirect()
-            ->route('admin.announcements.index')
+        return redirect()->route('admin.announcements.index')
             ->with('success', 'Pengumuman berhasil ditambahkan.');
     }
 
-    public function show($id)
+    public function show(Announcement $announcement)
     {
-        $announcement = Announcement::with('scholarship', 'creator')->findOrFail($id);
+        $announcement->load('scholarship', 'creator');
 
         return view('admin.announcements.show', compact('announcement'));
     }
 
-    public function edit($id)
+    public function edit(Announcement $announcement)
     {
-        $announcement = Announcement::findOrFail($id);
         $scholarships = Scholarship::orderBy('name')->get();
 
-        return view('admin.announcements.edit', compact(
-            'announcement',
-            'scholarships'
-        ));
+        return view('admin.announcements.edit', compact('announcement', 'scholarships'));
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Announcement $announcement)
     {
-        $announcement = Announcement::findOrFail($id);
+        $this->covers->save($announcement, $this->validateAnnouncement($request), Announcement::COVER_DIRECTORY);
 
-        $validated = $request->validate([
-            'scholarship_id' => 'nullable|exists:scholarships,id',
-            'title' => 'required|string|max:255',
-            'body' => 'required|string|max:16000',
-        ]);
-
-        $announcement->update($validated);
-
-        return redirect()
-            ->route('admin.announcements.index')
+        return redirect()->route('admin.announcements.index')
             ->with('success', 'Pengumuman berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Announcement $announcement)
     {
-        $announcement = Announcement::findOrFail($id);
+        $imagePath = DB::transaction(function () use ($announcement) {
+            $record = Announcement::lockForUpdate()->findOrFail($announcement->id);
 
-        $announcement->delete();
+            return $record->delete() ? $record->image_path : null;
+        });
 
-        return redirect()
-            ->route('admin.announcements.index')
+        $this->covers->forget($imagePath);
+
+        return redirect()->route('admin.announcements.index')
             ->with('success', 'Pengumuman berhasil dihapus.');
+    }
+
+    private function validateAnnouncement(Request $request): array
+    {
+        return $request->validate([
+            'scholarship_id' => 'nullable|exists:scholarships,id',
+            'title' => 'required|string|max:255',
+            'body' => 'required|string|max:16000',
+        ] + CoverImages::RULES, CoverImages::MESSAGES);
     }
 }

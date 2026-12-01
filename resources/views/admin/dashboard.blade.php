@@ -4,28 +4,25 @@
 @section('page-heading', 'Dashboard Admin')
 
 @section('content')
-    <h1 class="h4 fw-bold mb-4">Ringkasan Beasiswa LSP</h1>
-    <div class="row g-3">
+    <div class="dashboard-intro">
+        <div>
+            <h1>Ringkasan Beasiswa LSP</h1>
+            <p>Pantau pendaftaran, pengajuan, dan pembayaran yang perlu ditinjau.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ route('admin.scholarships.create') }}">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah beasiswa
+        </a>
+    </div>
+    <div class="stat-grid">
         @foreach ([
-            ['Pendaftar', $totalApplicants, 'admin.applicants.index'],
-            ['Akun menunggu verifikasi', $pendingApplicants, 'admin.applicants.index'],
-            ['Beasiswa', $totalScholarships, 'admin.scholarships.index'],
-            ['Pengajuan menunggu verifikasi', $pendingApplications, 'admin.applications.index'],
-            ['Pembayaran menunggu verifikasi', $pendingPayments, 'admin.payments.index'],
-            ['Administrator', $totalAdmins, null],
-        ] as [$label, $total, $destination])
-            <div class="col-sm-6 col-xl-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        @if ($destination)
-                            <a class="stretched-link text-decoration-none" href="{{ route($destination) }}">{{ $label }}</a>
-                        @else
-                            <span>{{ $label }}</span>
-                        @endif
-                        <p class="fs-3 fw-semibold mb-0">{{ $total }}</p>
-                    </div>
-                </div>
-            </div>
+            ['Pendaftar', $totalApplicants, 'people', 'admin.applicants.index', 'green'],
+            ['Akun menunggu verifikasi', $pendingApplicants, 'person-check', 'admin.applicants.index', 'gold'],
+            ['Beasiswa', $totalScholarships, 'mortarboard', 'admin.scholarships.index', 'green'],
+            ['Pengajuan menunggu verifikasi', $pendingApplications, 'file-earmark-text', 'admin.applications.index', 'gold'],
+            ['Pembayaran menunggu verifikasi', $pendingPayments, 'credit-card', 'admin.payments.index', 'gold'],
+            ['Administrator', $totalAdmins, 'person-gear', null, 'neutral'],
+        ] as [$label, $total, $icon, $destination, $tone])
+            <x-stat-card :label="$label" :total="$total" :icon="$icon" :destination="$destination" :tone="$tone" />
         @endforeach
     </div>
 @endsection

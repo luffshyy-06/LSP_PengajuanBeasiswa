@@ -1,11 +1,11 @@
 
 @extends('layouts.auth')
 
-@section('title', 'Registrasi Applicant')
+@section('title', 'Daftar Akun')
 
 @section('content')
 
-    <h4 class="fw-bold text-center mb-1">Pendaftaran Akun</h4>
+    <h1 class="auth-title">Pendaftaran akun</h1>
     <p class="text-muted text-center mb-4">
         Silakan lengkapi data untuk membuat akun
     </p>
@@ -16,10 +16,10 @@
         <h6 class="fw-bold mb-3">Informasi Akun</h6>
 
         <div class="mb-3">
-            <label class="form-label">Username</label>
+            <label for="username" class="form-label">Username</label>
             <input
                 type="text"
-                name="username"
+                name="username" id="username"
                 value="{{ old('username') }}"
                 class="form-control @error('username') is-invalid @enderror"
                 placeholder="Masukkan username"
@@ -31,10 +31,10 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Email</label>
+            <label for="email" class="form-label">Email</label>
             <input
                 type="email"
-                name="email"
+                name="email" id="email"
                 value="{{ old('email') }}"
                 class="form-control @error('email') is-invalid @enderror"
                 placeholder="Masukkan email"
@@ -47,10 +47,10 @@
 
         <div class="row">
             <div class="col-md-6 mb-3">
-                <label class="form-label">Password</label>
+                <label for="password" class="form-label">Password</label>
                 <input
                     type="password"
-                    name="password"
+                    name="password" id="password"
                     class="form-control @error('password') is-invalid @enderror"
                     placeholder="Minimal 8 karakter"
                     required
@@ -61,10 +61,10 @@
             </div>
 
             <div class="col-md-6 mb-3">
-                <label class="form-label">Konfirmasi Password</label>
+                <label for="password_confirmation" class="form-label">Konfirmasi Password</label>
                 <input
                     type="password"
-                    name="password_confirmation"
+                    name="password_confirmation" id="password_confirmation"
                     class="form-control"
                     placeholder="Ulangi password"
                     required
@@ -77,10 +77,10 @@
         <h6 class="fw-bold mb-3">Informasi Pendaftar</h6>
 
         <div class="mb-3">
-            <label class="form-label">Nama Lengkap</label>
+            <label for="full_name" class="form-label">Nama Lengkap</label>
             <input
                 type="text"
-                name="full_name"
+                name="full_name" id="full_name"
                 value="{{ old('full_name') }}"
                 class="form-control @error('full_name') is-invalid @enderror"
                 placeholder="Masukkan nama lengkap"
@@ -92,9 +92,9 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Jenis Kelamin</label>
+            <label for="gender" class="form-label">Jenis Kelamin</label>
             <select
-                name="gender"
+                name="gender" id="gender"
                 class="form-select @error('gender') is-invalid @enderror"
                 required
             >
@@ -112,10 +112,10 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">NIK/NISN</label>
+            <label for="nik_nisn" class="form-label">NIK/NISN</label>
             <input
                 type="text"
-                name="nik_nisn"
+                name="nik_nisn" id="nik_nisn"
                 value="{{ old('nik_nisn') }}"
                 class="form-control @error('nik_nisn') is-invalid @enderror"
                 placeholder="Masukkan NIK/NISN"
@@ -127,10 +127,10 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Nomor Telepon</label>
+            <label for="phone" class="form-label">Nomor Telepon</label>
             <input
                 type="text"
-                name="phone"
+                name="phone" id="phone"
                 value="{{ old('phone') }}"
                 class="form-control @error('phone') is-invalid @enderror"
                 placeholder="Contoh: 081234567890"
@@ -142,9 +142,9 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label">Alamat</label>
+            <label for="address" class="form-label">Alamat</label>
             <textarea
-                name="address"
+                name="address" id="address"
                 rows="3"
                 class="form-control @error('address') is-invalid @enderror"
                 placeholder="Masukkan alamat lengkap"

@@ -4,23 +4,24 @@
 @section('page-heading', 'Dashboard Pendaftar')
 
 @section('content')
-    <h1 class="h4 fw-bold mb-4">Selamat datang, {{ Auth::user()->applicant->full_name }}!</h1>
-    <div class="row g-3">
+    <div class="dashboard-intro">
+        <div>
+            <h1>Selamat datang, {{ auth()->user()->applicant->full_name }}!</h1>
+            <p>Lihat pembaruan pengajuan beasiswa dan pembayaran Anda.</p>
+        </div>
+        <a class="btn btn-primary" href="{{ route('applicant.scholarships.index') }}">
+            Cari beasiswa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </a>
+    </div>
+    <div class="stat-grid">
         @foreach ([
-            ['Beasiswa yang sedang dibuka', $availableScholarships, 'applicant.scholarships.index'],
-            ['Pengajuan saya', $totalApplications, 'applicant.applications.index'],
-            ['Pengajuan menunggu verifikasi', $pendingApplications, 'applicant.applications.index'],
-            ['Pengajuan disetujui', $approvedApplications, 'applicant.applications.index'],
-            ['Konfirmasi pembayaran', $totalPayments, 'applicant.payments.index'],
-        ] as [$label, $total, $destination])
-            <div class="col-sm-6 col-xl-4">
-                <div class="card h-100 border-0 shadow-sm">
-                    <div class="card-body">
-                        <a class="stretched-link text-decoration-none" href="{{ route($destination) }}">{{ $label }}</a>
-                        <p class="fs-3 fw-semibold mb-0">{{ $total }}</p>
-                    </div>
-                </div>
-            </div>
+            ['Beasiswa yang sedang dibuka', $availableScholarships, 'mortarboard', 'applicant.scholarships.index', 'green'],
+            ['Pengajuan saya', $totalApplications, 'folder2-open', 'applicant.applications.index', 'neutral'],
+            ['Pengajuan menunggu verifikasi', $pendingApplications, 'hourglass-split', 'applicant.applications.index', 'gold'],
+            ['Pengajuan disetujui', $approvedApplications, 'check2-square', 'applicant.applications.index', 'green'],
+            ['Konfirmasi pembayaran', $totalPayments, 'credit-card', 'applicant.payments.index', 'neutral'],
+        ] as [$label, $total, $icon, $destination, $tone])
+            <x-stat-card :label="$label" :total="$total" :icon="$icon" :destination="$destination" :tone="$tone" />
         @endforeach
     </div>
 @endsection

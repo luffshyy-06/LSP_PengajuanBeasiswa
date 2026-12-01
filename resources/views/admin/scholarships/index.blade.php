@@ -14,7 +14,12 @@
                 <tbody>
                     @forelse ($scholarships as $scholarship)
                         <tr>
-                            <td class="fw-semibold">{{ $scholarship->name }}</td>
+                            <td>
+                                <div class="admin-cover-cell">
+                                    <x-cover-image :source="$scholarship->coverUrl()" :fallback="asset('images/cover-beasiswa.jpg')" class="admin-cover-thumb" />
+                                    <span class="fw-semibold text-break">{{ $scholarship->name }}</span>
+                                </div>
+                            </td>
                             <td>{{ $scholarship->periode }}</td>
                             <td>{{ $scholarship->opens_at->format('d/m/Y H:i') }} – {{ $scholarship->closes_at->format('d/m/Y H:i') }}</td>
                             <td>Rp {{ number_format($scholarship->fee_amount, 2, ',', '.') }}</td>
