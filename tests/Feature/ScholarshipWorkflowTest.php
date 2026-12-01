@@ -54,12 +54,19 @@ class ScholarshipWorkflowTest extends TestCase
         $this->get(route('applicant.account-status'))->assertOk()->assertSee('pendaftaran akun Anda ditolak');
         $this->get(route('applicant.profile.index'))->assertRedirectToRoute('applicant.account-status');
 
+        $this->travelTo(Carbon::parse('2026-12-01 15:07:00 UTC'));
         $this->actingAs($admin)->from($reviewPage)->patch(route('admin.applicants.verify', $applicant), [
             'account_status' => 'approved',
         ])->assertRedirect($reviewPage);
-        $this->post(route('logout'));
+        $this->assertDatabaseHas('applicants', [
+            'id' => $applicant->id,
+            'account_reviewed_at' => '2026-12-01 15:07:00',
+        ]);
+        $this->get($reviewPage)->assertOk()->assertSee('01/12/2026 22:07 WIB');
 
+        $this->post(route('logout'));
         $this->post(route('login.store'), $credentials)->assertRedirectToRoute('applicant.dashboard');
+        $this->get(route('applicant.account-status'))->assertOk()->assertSee('01/12/2026 22:07 WIB');
         $this->get(route('applicant.dashboard'))->assertOk()->assertSee($profile['full_name']);
 
         $this->get(route('applicant.profile.index'))->assertOk()->assertSee($profile['full_name']);

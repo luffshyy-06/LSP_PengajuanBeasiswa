@@ -14,7 +14,7 @@
             @if ($applicant->account_reviewed_at)
                 <p class="text-muted small mb-0">
                     Verifikasi terakhir oleh {{ $applicant->reviewer?->username ?? '—' }}
-                    pada {{ $applicant->account_reviewed_at->format('d/m/Y H:i') }}.
+                    pada {{ $applicant->account_reviewed_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i T') }}.
                 </p>
             @endif
 

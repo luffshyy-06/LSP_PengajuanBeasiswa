@@ -41,7 +41,7 @@
 
             @if ($applicant->account_reviewed_at)
                 <p class="text-muted small mt-3 mb-0">
-                    Ditinjau pada {{ $applicant->account_reviewed_at->format('d/m/Y H:i') }}.
+                    Ditinjau pada {{ $applicant->account_reviewed_at->timezone(config('app.display_timezone'))->format('d/m/Y H:i T') }}.
                 </p>
             @endif
 
