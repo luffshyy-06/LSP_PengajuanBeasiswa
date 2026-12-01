@@ -21,7 +21,7 @@
                                 </div>
                             </td>
                             <td>{{ $announcement->scholarship?->name ?? 'Umum' }}</td>
-                            <td>{{ $announcement->created_at->format('d/m/Y') }}</td>
+                            <td>{{ $announcement->created_at->timezone(config('app.display_timezone'))->format('d/m/Y') }}</td>
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.announcements.show', $announcement) }}">Detail</a></td>
                         </tr>
                     @empty

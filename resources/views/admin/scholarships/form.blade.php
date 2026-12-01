@@ -8,14 +8,14 @@
         <input class="form-control" id="periode" name="periode" value="{{ old('periode', $scholarship->periode ?? '') }}" maxlength="50" required>
     </div>
     <div class="col-md-6">
-        <label class="form-label" for="opens_at">Pendaftaran dibuka ({{ config('app.timezone') }})</label>
+        <label class="form-label" for="opens_at">Pendaftaran dibuka (WIB)</label>
         <input class="form-control" id="opens_at" name="opens_at" type="datetime-local"
-               value="{{ old('opens_at', isset($scholarship) ? $scholarship->opens_at->format('Y-m-d\TH:i') : '') }}" required>
+               value="{{ old('opens_at', isset($scholarship) ? $scholarship->opens_at->timezone(config('app.display_timezone'))->format('Y-m-d\TH:i') : '') }}" required>
     </div>
     <div class="col-md-6">
-        <label class="form-label" for="closes_at">Pendaftaran ditutup ({{ config('app.timezone') }})</label>
+        <label class="form-label" for="closes_at">Pendaftaran ditutup (WIB)</label>
         <input class="form-control" id="closes_at" name="closes_at" type="datetime-local"
-               value="{{ old('closes_at', isset($scholarship) ? $scholarship->closes_at->format('Y-m-d\TH:i') : '') }}" required>
+               value="{{ old('closes_at', isset($scholarship) ? $scholarship->closes_at->timezone(config('app.display_timezone'))->format('Y-m-d\TH:i') : '') }}" required>
     </div>
     <div class="col-md-6">
         <label class="form-label" for="fee_amount">Biaya pendaftaran (Rp)</label>

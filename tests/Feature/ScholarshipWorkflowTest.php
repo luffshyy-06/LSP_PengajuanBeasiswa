@@ -8,6 +8,7 @@ use App\Models\Scholarship;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -254,6 +255,84 @@ class ScholarshipWorkflowTest extends TestCase
         $this->assertNull($announcement->refresh()->scholarship_id);
         $this->delete(route('admin.announcements.destroy', $announcement))->assertRedirectToRoute('admin.announcements.index');
         $this->assertDatabaseCount('announcements', 0);
+    }
+
+    public function test_scholarship_schedule_uses_wib_when_created_and_edited(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $applicant = $this->approvedApplicant('0000000001');
+        $schedule = [
+            'opens_at' => '2027-01-15T00:30',
+            'closes_at' => '2027-01-15T02:45',
+        ] + $this->scholarshipData();
+
+        $this->actingAs($admin)->post(route('admin.scholarships.store'), $schedule)
+            ->assertRedirectToRoute('admin.scholarships.index');
+        $scholarship = Scholarship::sole();
+        $this->assertDatabaseHas('scholarships', [
+            'id' => $scholarship->id,
+            'opens_at' => '2027-01-14 17:30:00',
+            'closes_at' => '2027-01-14 19:45:00',
+        ]);
+        $this->get(route('admin.scholarships.edit', $scholarship))->assertOk()
+            ->assertSee('value="2027-01-15T00:30"', false)
+            ->assertSee('value="2027-01-15T02:45"', false);
+
+        $this->actingAs($applicant)->get(route('applicant.scholarships.show', $scholarship))->assertOk()
+            ->assertSee('15/01/2027 00:30 WIB')
+            ->assertSee('15/01/2027 02:45 WIB');
+
+        $this->actingAs($admin)->put(route('admin.scholarships.update', $scholarship), [
+            'opens_at' => '2027-01-17T00:30',
+            'closes_at' => '2027-01-16T17:30:00+00:00',
+        ] + $schedule)->assertSessionHasErrors('closes_at');
+
+        $this->put(route('admin.scholarships.update', $scholarship), [
+            'opens_at' => '2027-01-17T00:30',
+            'closes_at' => '2027-01-17T03:15',
+        ] + $schedule)->assertRedirectToRoute('admin.scholarships.index');
+        $this->get(route('admin.scholarships.index'))->assertOk()
+            ->assertSee('17/01/2027 00:30')
+            ->assertSee('17/01/2027 03:15');
+        $this->get(route('admin.scholarships.show', $scholarship))->assertOk()
+            ->assertSee('17/01/2027 00:30 WIB')
+            ->assertSee('17/01/2027 03:15 WIB');
+        $this->get(route('scholarships.show', $scholarship))->assertOk()
+            ->assertSee('17/01/2027 00:30 WIB')
+            ->assertSee('17/01/2027 03:15 WIB');
+
+        $this->travelTo(Carbon::parse('2027-01-16 17:29:59 UTC'));
+        $this->actingAs($applicant)->get(route('applicant.scholarships.show', $scholarship))->assertOk()
+            ->assertSee('17/01/2027 00:30 WIB')
+            ->assertSee('17/01/2027 03:15 WIB')
+            ->assertDontSee('Ajukan beasiswa');
+        $this->travelTo(Carbon::parse('2027-01-16 17:30:00 UTC'));
+        $this->get(route('applicant.scholarships.show', $scholarship))->assertOk()->assertSee('Ajukan beasiswa');
+    }
+
+    public function test_announcement_date_uses_wib_in_admin_applicant_and_public_pages(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-28 17:30:00 UTC'));
+        $admin = User::factory()->create(['role' => 'admin']);
+        $applicant = $this->approvedApplicant('0000000001');
+        $notice = ['title' => 'Jadwal Seleksi', 'body' => 'Informasi jadwal seleksi.'];
+
+        $this->actingAs($admin)->post(route('admin.announcements.store'), $notice)
+            ->assertRedirectToRoute('admin.announcements.index');
+        $announcement = Announcement::sole();
+
+        $this->travelTo(Carbon::parse('2026-11-29 17:30:00 UTC'));
+        $this->put(route('admin.announcements.update', $announcement), [
+            'body' => 'Informasi terbaru jadwal seleksi.',
+        ] + $notice)->assertRedirectToRoute('admin.announcements.index');
+        $this->get(route('admin.announcements.index'))->assertOk()
+            ->assertSee('29/11/2026')
+            ->assertDontSee('28/11/2026');
+        $this->get(route('admin.announcements.show', $announcement))->assertOk()->assertSee('29/11/2026');
+        $this->get(route('announcements.index'))->assertOk()->assertSee('29 Nov 2026');
+
+        $this->actingAs($applicant)->get(route('applicant.announcements.index'))->assertOk()->assertSee('29 Nov 2026');
+        $this->get(route('applicant.announcements.show', $announcement))->assertOk()->assertSee('29/11/2026');
     }
 
     public function test_closed_and_rejected_applications_cannot_proceed_to_payment(): void

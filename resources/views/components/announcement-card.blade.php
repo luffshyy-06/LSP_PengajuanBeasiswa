@@ -11,7 +11,7 @@
         </{{ $headingTag }}>
         <p class="cover-description">{{ str($announcement->body)->limit(118) }}</p>
         <div class="cover-card-bottom">
-            <span>{{ $announcement->created_at->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M Y') }}</span>
+            <span>{{ $announcement->created_at->timezone(config('app.display_timezone'))->locale('id')->translatedFormat('j M Y') }}</span>
             <span class="card-arrow" aria-hidden="true"><i class="bi bi-arrow-up-right"></i></span>
         </div>
     </div>

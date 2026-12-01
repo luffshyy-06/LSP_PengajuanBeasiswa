@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
 use App\Services\CoverImages;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ScholarshipController extends Controller
 {
@@ -78,13 +80,29 @@ class ScholarshipController extends Controller
 
     private function validateScholarship(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'name' => 'required|string|max:255',
             'periode' => 'required|string|max:50',
             'description' => 'nullable|string|max:16000',
             'opens_at' => 'required|date',
-            'closes_at' => 'required|date|after:opens_at',
+            'closes_at' => 'required|date',
             'fee_amount' => 'required|numeric|decimal:0,2|min:0|max:9999999999.99',
         ] + CoverImages::RULES, CoverImages::MESSAGES);
+
+        $displayTimezone = config('app.display_timezone');
+        $opensAt = Date::parse($validated['opens_at'], $displayTimezone);
+        $closesAt = Date::parse($validated['closes_at'], $displayTimezone);
+
+        if ($closesAt->lessThanOrEqualTo($opensAt)) {
+            throw ValidationException::withMessages([
+                'closes_at' => 'Waktu pendaftaran ditutup harus setelah waktu pendaftaran dibuka.',
+            ]);
+        }
+
+        $storageTimezone = config('app.timezone');
+        $validated['opens_at'] = $opensAt->setTimezone($storageTimezone);
+        $validated['closes_at'] = $closesAt->setTimezone($storageTimezone);
+
+        return $validated;
     }
 }

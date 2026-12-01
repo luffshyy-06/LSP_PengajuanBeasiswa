@@ -3,7 +3,7 @@
 @php
     $upcoming = $scholarship->isUpcoming();
     $schedule = ($upcoming ? $scholarship->opens_at : $scholarship->closes_at)
-        ->timezone('Asia/Jakarta')
+        ->timezone(config('app.display_timezone'))
         ->locale('id');
 @endphp
 
