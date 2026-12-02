@@ -258,6 +258,17 @@ img { max-width: 100%; }
 
 .portal-section { padding-block: clamp(2.7rem, 6vw, 5.2rem); }
 .portal-hero + .portal-section { padding-top: clamp(2.35rem, 4.1vw, 3.8rem); }
+
+.portal-promotion-video {
+    display: block;
+    width: 100%;
+    aspect-ratio: auto 16 / 9;
+    max-height: min(70vh, 38rem);
+    border-radius: 22px;
+    background: var(--ink);
+    box-shadow: var(--shadow);
+    object-fit: contain;
+}
 .section-heading {
     display: flex;
     align-items: end;

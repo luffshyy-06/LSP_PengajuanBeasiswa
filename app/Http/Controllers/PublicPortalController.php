@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Models\DashboardPromotion;
 use App\Models\Scholarship;
 use App\Services\CoverImages;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicPortalController extends Controller
@@ -14,7 +17,9 @@ class PublicPortalController extends Controller
         $scholarships = Scholarship::open()->orderBy('closes_at')->orderBy('id')->limit(3)->get();
         $announcements = Announcement::with('scholarship')->latest()->limit(3)->get();
 
-        return view('portal.home', compact('scholarships', 'announcements'));
+        $promotion = DashboardPromotion::current();
+
+        return view('portal.home', compact('scholarships', 'announcements', 'promotion'));
     }
 
     public function scholarships()
@@ -41,6 +46,20 @@ class PublicPortalController extends Controller
         $announcement->load('scholarship');
 
         return view('portal.announcements.show', compact('announcement'));
+    }
+
+    public function promotionVideo(string $filename): BinaryFileResponse
+    {
+        $path = DashboardPromotion::DIRECTORY.'/'.$filename;
+        $disk = Storage::disk('local');
+
+        abort_unless(DashboardPromotion::current()->video_path === $path && $disk->exists($path), 404);
+
+        return response()->file($disk->path($path), [
+            'Content-Type' => DashboardPromotion::MIME_TYPES[pathinfo($filename, PATHINFO_EXTENSION)],
+            'Cache-Control' => 'no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     public function scholarshipImage(Scholarship $scholarship, string $filename, CoverImages $covers): StreamedResponse

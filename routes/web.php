@@ -8,6 +8,7 @@ use App\Http\Controllers\SubmissionFileController;
 
 // Admin Controllers
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\DashboardPromotionController;
 use App\Http\Controllers\Admin\ApplicantVerificationController;
 use App\Http\Controllers\Admin\ScholarshipController as AdminScholarshipController;
 use App\Http\Controllers\Admin\ScholarshipApplicationController as AdminApplicationController;
@@ -43,6 +44,9 @@ Route::get('/media/beasiswa/{scholarship}/{filename}', [PublicPortalController::
 Route::get('/media/pengumuman/{announcement}/{filename}', [PublicPortalController::class, 'announcementImage'])
     ->where('filename', '[a-zA-Z0-9]+\.(?:jpe?g|png|webp)')
     ->name('media.announcements');
+Route::get('/media/video-promosi/{filename}', [PublicPortalController::class, 'promotionVideo'])
+    ->where('filename', '[a-zA-Z0-9]+\.(?:mp4|webm)')
+    ->name('media.promotion');
 
 
 /*
@@ -86,6 +90,13 @@ Route::middleware(['auth', 'role:admin'])
         // Dashboard
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
+
+        Route::get('/dashboard/promosi', [DashboardPromotionController::class, 'edit'])
+            ->name('dashboard.promotion.edit');
+        Route::put('/dashboard/promosi', [DashboardPromotionController::class, 'update'])
+            ->name('dashboard.promotion.update');
+        Route::delete('/dashboard/promosi', [DashboardPromotionController::class, 'destroy'])
+            ->name('dashboard.promotion.destroy');
 
         // Verifikasi akun Applicant
         Route::get('/applicants', [ApplicantVerificationController::class, 'index'])

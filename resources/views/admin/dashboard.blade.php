@@ -9,9 +9,14 @@
             <h1>Ringkasan Beasiswa LSP</h1>
             <p>Pantau pendaftaran, pengajuan, dan pembayaran yang perlu ditinjau.</p>
         </div>
-        <a class="btn btn-primary" href="{{ route('admin.scholarships.create') }}">
-            <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah beasiswa
-        </a>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-primary" href="{{ route('admin.dashboard.promotion.edit') }}">
+                <i class="bi bi-camera-video" aria-hidden="true"></i> Kelola video promosi
+            </a>
+            <a class="btn btn-primary" href="{{ route('admin.scholarships.create') }}">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> Tambah beasiswa
+            </a>
+        </div>
     </div>
     <div class="stat-grid">
         @foreach ([

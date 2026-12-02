@@ -23,6 +23,20 @@
         </div>
     </section>
 
+    @if ($promotion->video_path)
+        <section class="portal-section" aria-labelledby="promotion-title">
+            <div class="portal-container">
+                <div class="section-heading">
+                    <h2 id="promotion-title">{{ $promotion->title }}</h2>
+                </div>
+                <video class="portal-promotion-video" aria-labelledby="promotion-title" controls playsinline preload="metadata"
+                       src="{{ route('media.promotion', ['filename' => basename($promotion->video_path)]) }}">
+                    Peramban Anda tidak dapat memutar video ini.
+                </video>
+            </div>
+        </section>
+    @endif
+
     <section class="portal-section" aria-labelledby="available-programs">
         <div class="portal-container">
             <div class="section-heading">

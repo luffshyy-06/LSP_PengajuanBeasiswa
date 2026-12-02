@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Applicant;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\Scholarship;
 use App\Models\ScholarshipApplication;
-use App\Models\Payment;
 use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
@@ -43,7 +43,7 @@ class DashboardController extends Controller
             'pendingApplications',
             'approvedApplications',
             'totalPayments',
-            'availableScholarships'
+            'availableScholarships',
         ));
     }
 }
