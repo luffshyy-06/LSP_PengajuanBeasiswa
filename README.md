@@ -267,10 +267,8 @@ flowchart TD
 | --- | --- |
 | Backend | Laravel 12 dan PHP 8.2 atau lebih baru sesuai dependensi Composer |
 | Halaman dan antarmuka | Blade, Bootstrap 5.3.3, Bootstrap Icons, CSS dan JavaScript |
-| Database | SQLite untuk instalasi cepat dan pengujian atau MySQL untuk pengembangan lokal |
-| Dependensi PHP | Composer 2 serta ekstensi seperti PDO, `pdo_sqlite` atau `pdo_mysql`, `dom`, `mbstring`, `fileinfo`, dan `openssl` |
-| Pengembangan aset | npm dan Vite 7. Vite memerlukan Node.js 20.19+ atau 22.12+ |
-| Pengujian | PHPUnit 11 dengan SQLite dalam memori |
+| Database |MySQL untuk pengembangan lokal |
+
 
 ## Instalasi dan Menjalankan Aplikasi
 
@@ -325,14 +323,7 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Halaman utama memakai CSS dan JavaScript dari `public/` serta Bootstrap dari CDN. Jika ingin mengembangkan atau membangun aset melalui Vite, jalankan perintah berikut dari direktori proyek.
-
-```bash
-npm install
-npm run build
-```
-
-Gunakan `npm run dev` sebagai pengganti `npm run build` untuk menjalankan Vite selama pengembangan.
+Buka [http://127.0.0.1:8000](http://127.0.0.1:8000). Halaman utama memakai CSS dan JavaScript dari `public/` serta Bootstrap dari CDN. 
 
 ### Akun admin untuk pengembangan lokal
 
