@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\Scholarship;
+use App\Services\AdminTableSearch;
 use App\Services\CoverImages;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -13,11 +15,18 @@ class AnnouncementController extends Controller
 {
     public function __construct(private readonly CoverImages $covers) {}
 
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $announcements = Announcement::with('creator', 'scholarship')->latest()->paginate(10);
+        $announcements = $search->paginate(Announcement::with('creator', 'scholarship'), function (Builder $matches) use ($search) {
+            $search->whereText($matches, 'title', 'body')
+                ->orWhereHas('scholarship', fn (Builder $scholarship) => $search->whereText($scholarship, 'name'));
 
-        return view('admin.announcements.index', compact('announcements'));
+            if (strtolower($search->term) === 'umum') {
+                $matches->orWhereNull('scholarship_id');
+            }
+        });
+
+        return view('admin.announcements.index', compact('announcements', 'search'));
     }
 
     public function create()

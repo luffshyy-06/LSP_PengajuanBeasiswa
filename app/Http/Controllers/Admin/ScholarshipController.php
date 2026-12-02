@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Scholarship;
+use App\Services\AdminTableSearch;
 use App\Services\CoverImages;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -14,11 +16,14 @@ class ScholarshipController extends Controller
 {
     public function __construct(private readonly CoverImages $covers) {}
 
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $scholarships = Scholarship::with('creator')->latest()->paginate(10);
+        $scholarships = $search->paginate(
+            Scholarship::with('creator'),
+            fn (Builder $matches) => $search->whereText($matches, 'name', 'periode', 'description'),
+        );
 
-        return view('admin.scholarships.index', compact('scholarships'));
+        return view('admin.scholarships.index', compact('scholarships', 'search'));
     }
 
     public function create()

@@ -4,20 +4,24 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ScholarshipApplication;
+use App\Services\AdminTableSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ScholarshipApplicationController extends Controller
 {
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $applications = ScholarshipApplication::with([
-            'applicant.user',
-            'scholarship',
-            'reviewer'
-        ])->latest()->paginate(10);
+        $query = ScholarshipApplication::with('applicant.user', 'scholarship', 'reviewer');
 
-        return view('admin.applications.index', compact('applications'));
+        $applications = $search->paginate($query, function (Builder $matches) use ($search) {
+            $matches->whereHas('applicant', fn (Builder $applicant) => $search->whereText($applicant, 'full_name', 'nik_nisn'))
+                ->orWhereHas('scholarship', fn (Builder $scholarship) => $search->whereText($scholarship, 'name'));
+            $search->orWhereStatus($matches);
+        });
+
+        return view('admin.applications.index', compact('applications', 'search'));
     }
 
     public function show($id)

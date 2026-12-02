@@ -4,6 +4,8 @@
 @section('page-heading', 'Pengajuan Beasiswa')
 
 @section('content')
+    <x-admin.table-search :action="route('admin.applications.index')" :value="$search->term"
+                          placeholder="Pendaftar, beasiswa, atau status" />
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -20,11 +22,13 @@
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.show', $application) }}">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada pengajuan beasiswa.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">
+                            {{ $search->term === '' ? 'Belum ada pengajuan beasiswa.' : 'Tidak ada data yang cocok dengan pencarian.' }}
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="mt-3">{{ $applications->links() }}</div>
+    <x-admin.table-pagination :paginator="$applications" />
 @endsection

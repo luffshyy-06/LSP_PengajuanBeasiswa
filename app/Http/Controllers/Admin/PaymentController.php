@@ -4,21 +4,26 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\AdminTableSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PaymentController extends Controller
 {
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $payments = Payment::with([
-            'application.applicant.user',
-            'application.scholarship',
-            'bankAccount',
-            'reviewer'
-        ])->latest()->paginate(10);
+        $query = Payment::with('application.applicant.user', 'application.scholarship', 'bankAccount', 'reviewer');
 
-        return view('admin.payments.index', compact('payments'));
+        $payments = $search->paginate($query, function (Builder $matches) use ($search) {
+            $search->whereText($matches, 'sender_name')
+                ->orWhereHas('application.applicant', fn (Builder $applicant) => $search->whereText($applicant, 'full_name', 'nik_nisn'))
+                ->orWhereHas('application.scholarship', fn (Builder $scholarship) => $search->whereText($scholarship, 'name'))
+                ->orWhereHas('bankAccount', fn (Builder $bank) => $search->whereText($bank, 'bank_name'));
+            $search->orWhereStatus($matches);
+        });
+
+        return view('admin.payments.index', compact('payments', 'search'));
     }
 
     public function show($id)

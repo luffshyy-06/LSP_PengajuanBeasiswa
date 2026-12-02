@@ -4,18 +4,22 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Applicant;
+use App\Services\AdminTableSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ApplicantVerificationController extends Controller
 {
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $applicants = Applicant::with('user', 'reviewer')
-            ->latest()
-            ->paginate(10);
+        $applicants = $search->paginate(Applicant::with('user', 'reviewer'), function (Builder $matches) use ($search) {
+            $search->whereText($matches, 'full_name', 'nik_nisn', 'phone')
+                ->orWhereHas('user', fn (Builder $user) => $search->whereText($user, 'username', 'email'));
+            $search->orWhereStatus($matches, 'account_status');
+        });
 
-        return view('admin.applicants.index', compact('applicants'));
+        return view('admin.applicants.index', compact('applicants', 'search'));
     }
 
     public function show($id)

@@ -4,7 +4,9 @@
 @section('page-heading', 'Rekening Bank')
 
 @section('content')
-    <a class="btn btn-primary mb-3" href="{{ route('admin.bank-accounts.create') }}">Tambah rekening</a>
+    <x-admin.table-search :action="route('admin.bank-accounts.index')" :value="$search->term"
+                          placeholder="Bank, nomor rekening, atau pemilik"
+                          :create-url="route('admin.bank-accounts.create')" create-label="Tambah rekening" />
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -25,11 +27,13 @@
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.bank-accounts.edit', $bankAccount) }}">Ubah</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada rekening bank.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">
+                            {{ $search->term === '' ? 'Belum ada rekening bank.' : 'Tidak ada data yang cocok dengan pencarian.' }}
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="mt-3">{{ $bankAccounts->links() }}</div>
+    <x-admin.table-pagination :paginator="$bankAccounts" />
 @endsection

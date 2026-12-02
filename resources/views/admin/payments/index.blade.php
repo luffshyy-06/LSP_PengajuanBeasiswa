@@ -4,6 +4,8 @@
 @section('page-heading', 'Verifikasi Pembayaran')
 
 @section('content')
+    <x-admin.table-search :action="route('admin.payments.index')" :value="$search->term"
+                          placeholder="Pendaftar, beasiswa, atau status" />
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -20,11 +22,13 @@
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.payments.show', $payment) }}">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="5" class="text-center text-muted py-4">Belum ada konfirmasi pembayaran.</td></tr>
+                        <tr><td colspan="5" class="text-center text-muted py-4">
+                            {{ $search->term === '' ? 'Belum ada konfirmasi pembayaran.' : 'Tidak ada data yang cocok dengan pencarian.' }}
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="mt-3">{{ $payments->links() }}</div>
+    <x-admin.table-pagination :paginator="$payments" />
 @endsection

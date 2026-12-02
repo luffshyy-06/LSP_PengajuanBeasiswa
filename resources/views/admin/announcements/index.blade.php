@@ -4,7 +4,9 @@
 @section('page-heading', 'Kelola Pengumuman')
 
 @section('content')
-    <a class="btn btn-primary mb-3" href="{{ route('admin.announcements.create') }}">Tambah pengumuman</a>
+    <x-admin.table-search :action="route('admin.announcements.index')" :value="$search->term"
+                          placeholder="Judul, isi, atau beasiswa"
+                          :create-url="route('admin.announcements.create')" create-label="Tambah pengumuman" />
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -25,11 +27,13 @@
                             <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.announcements.show', $announcement) }}">Detail</a></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="text-center text-muted py-4">Belum ada pengumuman.</td></tr>
+                        <tr><td colspan="4" class="text-center text-muted py-4">
+                            {{ $search->term === '' ? 'Belum ada pengumuman.' : 'Tidak ada data yang cocok dengan pencarian.' }}
+                        </td></tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-    <div class="mt-3">{{ $announcements->links() }}</div>
+    <x-admin.table-pagination :paginator="$announcements" />
 @endsection

@@ -4,17 +4,31 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\BankAccount;
+use App\Services\AdminTableSearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class BankAccountController extends Controller
 {
-    public function index()
+    public function index(AdminTableSearch $search)
     {
-        $bankAccounts = BankAccount::latest()->paginate(10);
+        $bankAccounts = $search->paginate(BankAccount::query(), function (Builder $matches) use ($search) {
+            $search->whereText($matches, 'bank_name', 'account_number', 'account_holder_name');
 
-        return view('admin.bank-accounts.index', compact('bankAccounts'));
+            $active = match (strtolower($search->term)) {
+                'aktif' => true,
+                'nonaktif', 'non-aktif', 'tidak aktif' => false,
+                default => null,
+            };
+
+            if ($active !== null) {
+                $matches->orWhere('is_active', $active);
+            }
+        });
+
+        return view('admin.bank-accounts.index', compact('bankAccounts', 'search'));
     }
 
     public function create()
